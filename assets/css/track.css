@@ -1,0 +1,564 @@
+/* =========================================================
+   ROT N DIRT — Minimalist Black & White Live Package Tracking
+   ========================================================= */
+
+:root {
+  --live-green: #1fa855;
+}
+
+.trk-head {
+  padding: 6px 0 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.trk-eyebrow {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.trk-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.trk-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+}
+
+.trk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live-green);
+  box-shadow: 0 0 0 0 rgba(31, 168, 85, 0.6);
+  animation: trkPulse 1.8s infinite;
+}
+
+@keyframes trkPulse {
+  0% { box-shadow: 0 0 0 0 rgba(31, 168, 85, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(31, 168, 85, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 168, 85, 0); }
+}
+
+/* ---------- Search Lookup Bar ---------- */
+.trk-lookup {
+  border: 1px solid var(--line);
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  background: var(--bg);
+}
+
+.trk-lookup__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.trk-lookup__input {
+  height: 42px;
+  border: 1px solid #cccccc;
+  padding: 0 13px;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--bg);
+  color: var(--fg);
+}
+.trk-lookup__input:focus {
+  outline: none;
+  border-color: var(--fg);
+}
+
+.trk-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.trk-recent button {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--fg);
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.trk-recent button:hover,
+.trk-recent button.is-active {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---------- Summary Metrics Bar ---------- */
+.trk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--fg);
+  margin-bottom: 20px;
+  background: var(--bg);
+}
+
+.trk-stat {
+  padding: 14px 16px;
+  border-right: 1px solid var(--line);
+}
+.trk-stat:last-child {
+  border-right: 0;
+}
+.trk-stat__label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.trk-stat__val {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  word-break: break-word;
+}
+
+/* ---------- Live GPS Corridor Map ---------- */
+.trk-map-card {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  margin-bottom: 20px;
+}
+
+.trk-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.trk-map-head__title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trk-map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trk-chip-btn {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.trk-chip-btn:hover {
+  border-color: var(--fg);
+}
+.trk-chip-btn.is-active {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.trk-map-stage {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  background: #f8f7f4;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  overflow: hidden;
+}
+
+.trk-map-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.trk-map-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--fg);
+  padding: 8px 12px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.trk-map-ext {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trk-map-ext:hover {
+  border-color: var(--fg);
+}
+
+/* Horizontal City Stop Stepper below map */
+.trk-corridor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.trk-stop {
+  flex: 1 1 140px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  font-size: 11px;
+  position: relative;
+}
+.trk-stop:last-child {
+  border-right: 0;
+}
+.trk-stop__idx {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.trk-stop__city {
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.trk-stop__state {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.trk-stop.is-done {
+  background: var(--bg);
+}
+.trk-stop.is-current {
+  background: var(--tile);
+  box-shadow: inset 0 -2px 0 var(--fg);
+}
+.trk-stop.is-current .trk-stop__state {
+  color: var(--live-green);
+  font-weight: 600;
+}
+.trk-stop.is-pending {
+  opacity: 0.52;
+}
+
+/* ---------- Simulasi & Kontrol Kurir Real-Time ---------- */
+.trk-sim-bar {
+  border: 1px solid var(--line);
+  background: var(--tile);
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.trk-sim-bar__info strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.trk-sim-bar__info span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.trk-sim-bar__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Two-Column Timeline & City Notifications ---------- */
+.trk-cols {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.trk-box {
+  border: 1px solid var(--line);
+  padding: 18px 20px;
+  background: var(--bg);
+}
+
+.trk-box__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.trk-box__title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Timeline */
+.trk-timeline {
+  list-style: none;
+  position: relative;
+  padding-left: 20px;
+}
+.trk-timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--line);
+}
+
+.trk-tl-item {
+  position: relative;
+  padding-bottom: 18px;
+}
+.trk-tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.trk-tl-dot {
+  position: absolute;
+  left: -20px;
+  top: 4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid #999999;
+}
+.trk-tl-item.is-latest .trk-tl-dot {
+  background: var(--live-green);
+  border-color: var(--live-green);
+}
+
+.trk-tl-time {
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.trk-tl-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.trk-tl-desc {
+  font-size: 12px;
+  color: #333333;
+  margin-top: 2px;
+  line-height: 1.55;
+}
+
+.trk-tl-coords {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* City Arrival Notification Feed */
+.trk-notifs {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.trk-notif-item {
+  border: 1px solid var(--line);
+  background: var(--tile);
+  padding: 12px 14px;
+}
+.trk-notif-item.is-fresh {
+  border-color: var(--fg);
+  background: var(--bg);
+}
+
+.trk-notif-item__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.trk-notif-item__badge {
+  font-weight: 700;
+  color: var(--live-green);
+}
+
+.trk-notif-item__msg {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.trk-notif-item__sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Floating Real-Time Push Banner when courier arrives at a new city */
+.city-push-stack {
+  position: fixed;
+  top: 58px;
+  right: 20px;
+  z-index: 95;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.city-push {
+  pointer-events: auto;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1px solid var(--fg);
+  padding: 14px 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  animation: citySlideIn 0.26s ease-out;
+}
+
+@keyframes citySlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.city-push__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7f3c1;
+  margin-bottom: 5px;
+}
+
+.city-push__close {
+  color: #cccccc;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.city-push__close:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.city-push__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+
+.city-push__sub {
+  font-size: 11px;
+  color: #cccccc;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .trk-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .trk-stat:nth-child(2) {
+    border-right: 0;
+  }
+  .trk-stat:nth-child(1),
+  .trk-stat:nth-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .trk-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .trk-lookup__form {
+    grid-template-columns: 1fr;
+  }
+  .trk-map-stage {
+    height: 270px;
+  }
+  .trk-lookup__input {
+    font-size: 16px;
+  }
+}

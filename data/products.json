@@ -1,0 +1,45 @@
+[
+  {
+    "id": "wip-hitam",
+    "name": "WIP",
+    "category": "kaos",
+    "categoryLabel": "Kaos",
+    "price": 150000,
+    "color": "Hitam",
+    "swatch": "#111111",
+    "group": "",
+    "isNew": false,
+    "featured": true,
+    "badge": "",
+    "image": "assets/img/products/kaos-tampak-belakang-90275.png",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stock": {
+      "S": 0,
+      "M": 6,
+      "L": 0,
+      "XL": 0,
+      "XXL": 0
+    },
+    "soldOutSizes": [
+      "S",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "description": "",
+    "specs": [
+      "Material heavyweight berkualitas tinggi"
+    ],
+    "sizeType": "tops",
+    "totalStock": 6,
+    "gallery": [
+      "assets/img/products/kaos-tampak-belakang-90275.png"
+    ]
+  }
+]

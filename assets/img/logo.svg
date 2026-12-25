@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 118" fill="none" role="img" aria-label="Rot n Dirt">
+  <!-- Streetwear chisel-marker hand-tag signature -->
+  <g stroke="#000000" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- Dramatic top crossbar slash whipping across R-o-t -->
+    <path d="M12 24 C56 15, 102 12, 134 15" stroke-width="4.6"/>
+    <!-- R -->
+    <path d="M22 72 L36 14" stroke-width="7.2"/>
+    <path d="M34 16 C54 11, 64 19, 57 32 C51 42, 36 44, 27 45 L53 71" stroke-width="6.2"/>
+    <!-- o -->
+    <path d="M68 41 C59 43, 55 56, 62 63 C69 69, 80 60, 81 49 C82 41, 75 39, 68 41 Z" stroke-width="5.8"/>
+    <!-- t -->
+    <path d="M97 18 L87 68" stroke-width="6.6"/>
+    <path d="M78 36 L108 30" stroke-width="4.8"/>
+    <!-- n (sharp angular graffiti bridge) -->
+    <path d="M111 63 L118 40 L127 47 L132 38 L127 63" stroke-width="5.2"/>
+    <!-- D -->
+    <path d="M150 15 L138 69" stroke-width="7.2"/>
+    <path d="M148 16 C174 12, 185 27, 177 48 C170 65, 151 70, 136 68" stroke-width="6.4"/>
+    <!-- i + slash accent -->
+    <path d="M191 40 L185 65" stroke-width="6"/>
+    <path d="M192 25 L197 19" stroke-width="6.2"/>
+    <!-- r -->
+    <path d="M200 65 L207 40 C212 34, 219 33, 224 37" stroke-width="5.8"/>
+    <!-- t with iconic long vertical marker drop-stem on far right -->
+    <path d="M240 12 L226 108" stroke-width="7.8"/>
+    <path d="M229 108 L231 94" stroke-width="4.5"/>
+    <path d="M214 34 L254 25" stroke-width="5.8"/>
+    <!-- Double marker underline slash -->
+    <path d="M15 83 C78 73, 156 71, 219 75" stroke-width="5"/>
+    <path d="M56 92 C108 86, 164 84, 214 86" stroke-width="3"/>
+  </g>
+</svg>

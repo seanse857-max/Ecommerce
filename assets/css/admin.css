@@ -1,0 +1,698 @@
+/* =========================================================
+   ROT N DIRT — Monochrome Stussy-Style Self-Hosted Admin Panel
+   ========================================================= */
+
+:root {
+  --bg: #ffffff;
+  --fg: #000000;
+  --tile: #f6f5f2;
+  --line: #e5e5e5;
+  --muted: #757575;
+  --ok: #1fa855;
+  --warn: #b26a00;
+  --err: #c62828;
+  --font: "Helvetica Neue", "Inter", Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- Admin Login Gate ---------- */
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--tile);
+}
+
+.login-card {
+  width: min(400px, 100%);
+  background: var(--bg);
+  border: 1px solid var(--fg);
+  padding: 32px 28px;
+}
+
+.login-logo {
+  width: 118px;
+  display: block;
+  margin-bottom: 20px;
+}
+.login-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.login-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.login-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.login-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.adm-field {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.adm-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.adm-input,
+.adm-select,
+.adm-textarea {
+  width: 100%;
+  border: 1px solid #cccccc;
+  background: var(--bg);
+  padding: 9px 11px;
+  font-size: 12.5px;
+  border-radius: 0;
+}
+.adm-input,
+.adm-select {
+  height: 38px;
+}
+.adm-textarea {
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus {
+  outline: none;
+  border-color: var(--fg);
+}
+
+.adm-err {
+  padding: 9px 11px;
+  border: 1px solid var(--err);
+  color: var(--err);
+  font-size: 11.5px;
+  margin-bottom: 14px;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1px solid var(--fg);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.adm-btn:hover { opacity: 0.85; }
+.adm-btn--block { width: 100%; height: 42px; }
+.adm-btn--outline {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: #cccccc;
+}
+.adm-btn--outline:hover {
+  opacity: 1;
+  border-color: var(--fg);
+}
+.adm-btn--danger {
+  background: var(--bg);
+  color: var(--err);
+  border-color: #e5bcbc;
+}
+.adm-btn--danger:hover {
+  opacity: 1;
+  background: var(--err);
+  border-color: var(--err);
+  color: #ffffff;
+}
+.adm-btn--green {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+.adm-btn--sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+/* ---------- Protected Admin App Layout ---------- */
+.adm-app {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.adm-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: 1px solid var(--line);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.adm-side__logo {
+  width: 114px;
+  display: block;
+}
+.adm-side__logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.adm-side__role {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 7px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+
+.adm-nav {
+  list-style: none;
+  margin-top: 24px;
+  display: grid;
+  gap: 4px;
+}
+
+.adm-nav button {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid transparent;
+}
+.adm-nav button:hover {
+  background: var(--tile);
+}
+.adm-nav button.is-active {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.adm-side__foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.adm-user-meta {
+  color: var(--muted);
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+/* ---------- Main Workspace ---------- */
+.adm-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-top {
+  height: 52px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.adm-top__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.adm-body {
+  padding: 24px;
+  flex: 1;
+}
+
+/* ---------- Metric Cards ---------- */
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--fg);
+  margin-bottom: 24px;
+}
+
+.adm-kpi {
+  padding: 18px;
+  border-right: 1px solid var(--line);
+}
+.adm-kpi:last-child { border-right: 0; }
+.adm-kpi__label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.adm-kpi__val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Panels & Data Tables ---------- */
+.adm-panel {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  margin-bottom: 24px;
+}
+
+.adm-panel__head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-panel__title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.adm-table-wrap {
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.adm-table th,
+.adm-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.adm-table th {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: var(--tile);
+}
+
+.adm-prod-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-thumb {
+  width: 40px;
+  height: 50px;
+  background: var(--tile);
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.adm-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--line);
+  background: var(--tile);
+}
+.adm-pill--paid {
+  background: rgba(31, 168, 85, 0.12);
+  border-color: rgba(31, 168, 85, 0.45);
+  color: #137539;
+}
+.adm-pill--wait {
+  background: rgba(178, 106, 0, 0.1);
+  border-color: rgba(178, 106, 0, 0.4);
+  color: var(--warn);
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Modal Editor (Product & Order Live Tracking) ---------- */
+.adm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.42);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.adm-modal__card {
+  width: min(680px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--fg);
+  padding: 22px 24px;
+}
+
+.adm-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.adm-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px dashed #bbbbbb;
+  background: var(--tile);
+}
+
+.adm-upload-preview {
+  width: 60px;
+  height: 75px;
+  object-fit: cover;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.size-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.size-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.adm-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 11px 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mobile-nav-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .adm-app {
+    grid-template-columns: 1fr;
+  }
+  .adm-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 90;
+    width: 240px;
+    transform: translateX(-102%);
+    transition: transform 0.22s ease;
+  }
+  .adm-side.is-open {
+    transform: none;
+  }
+  .mobile-nav-btn {
+    display: inline-flex;
+  }
+  .adm-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adm-kpi:nth-child(2) { border-right: 0; }
+  .adm-kpi:nth-child(1),
+  .adm-kpi:nth-child(2) { border-bottom: 1px solid var(--line); }
+  .adm-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Media / Lookbook & Brand Photo Slots ---------- */
+.adm-media-card {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.adm-media-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-media-frame {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.adm-media-frame--wide {
+  aspect-ratio: 16 / 9;
+}
+.adm-media-frame--tall {
+  aspect-ratio: 4 / 3;
+}
+.adm-media-frame--logo {
+  height: 120px;
+  background: #ffffff;
+  padding: 16px;
+}
+.adm-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.adm-media-frame--logo img {
+  width: auto;
+  max-width: 100%;
+  max-height: 84px;
+  object-fit: contain;
+}
+
+/* ---------- Per-Size Stock Grid in Admin Product Modal ---------- */
+.adm-stock-wrap {
+  border: 1px solid var(--line);
+  background: var(--tile);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.adm-stock-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adm-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.adm-stock-cell {
+  background: var(--bg);
+  border: 1px solid #cccccc;
+  padding: 6px 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.adm-stock-cell label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.adm-stock-cell input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 0;
+  background: transparent;
+}
+.adm-stock-cell input:focus {
+  outline: none;
+  border-bottom-color: var(--fg);
+}
+
+/* ---------- Multi-Photo Product Gallery Grid in Modal ---------- */
+.adm-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.adm-gallery-item {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 6px;
+  display: grid;
+  gap: 6px;
+}
+.adm-gallery-item.is-primary {
+  border-color: var(--fg);
+}
+.adm-gallery-item img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--tile);
+  display: block;
+}
+.adm-gallery-acts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  text-transform: uppercase;
+}
+
+/* ---------- Hosting Readiness Checklist ---------- */
+.adm-check-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.adm-check-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  font-size: 11.5px;
+}

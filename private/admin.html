@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel — Rot n Dirt</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+  <div class="adm-app">
+    <!-- Left Admin Navigation -->
+    <aside class="adm-side" id="adm-sidebar">
+      <a href="/admin" class="adm-side__logo" aria-label="Rot n Dirt Admin">
+        <img src="/assets/img/logo.svg" alt="Rot n Dirt">
+      </a>
+      <span class="adm-side__role">Admin Panel Mandiri</span>
+
+      <ul class="adm-nav" role="tablist">
+        <li><button type="button" class="is-active" data-tab="overview">Ringkasan</button></li>
+        <li><button type="button" data-tab="products">Produk &amp; Stok</button></li>
+        <li><button type="button" data-tab="media">Tampilan &amp; Foto</button></li>
+        <li><button type="button" data-tab="orders">Pesanan &amp; Kurir Live</button></li>
+        <li><button type="button" data-tab="settings">Pengaturan &amp; Akun</button></li>
+      </ul>
+
+      <div class="adm-side__foot">
+        <div class="adm-user-meta">Login sebagai: <strong id="adm-active-user" style="color:#000;">admin</strong></div>
+        <a href="/index.html" target="_blank" rel="noopener" class="adm-btn adm-btn--outline adm-btn--sm">Lihat Toko Live &nearr;</a>
+        <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" id="adm-logout-btn">Logout Admin</button>
+      </div>
+    </aside>
+
+    <!-- Main Admin Content -->
+    <div class="adm-main">
+      <header class="adm-top">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="adm-btn adm-btn--outline adm-btn--sm mobile-nav-btn" id="adm-mobile-menu">Menu</button>
+          <h1 class="adm-top__title" id="adm-page-title">Ringkasan Toko</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="adm-btn adm-btn--sm" id="quick-add-prod-btn">+ Tambah Produk</button>
+        </div>
+      </header>
+
+      <main class="adm-body">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview">
+          <div class="adm-kpis">
+            <div class="adm-kpi">
+              <div class="adm-kpi__label">Pendapatan Terkonfirmasi</div>
+              <div class="adm-kpi__val" id="kpi-revenue">Rp 0</div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi__label">Total Pesanan</div>
+              <div class="adm-kpi__val" id="kpi-orders">0</div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi__label">Menunggu / Dikirim</div>
+              <div class="adm-kpi__val" id="kpi-active-orders">0 / 0</div>
+            </div>
+            <div class="adm-kpi">
+              <div class="adm-kpi__label">Produk di Katalog</div>
+              <div class="adm-kpi__val" id="kpi-products">0</div>
+            </div>
+          </div>
+
+          <div class="adm-panel">
+            <div class="adm-panel__head">
+              <h2 class="adm-panel__title">Pesanan Terbaru</h2>
+              <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="goto-orders-btn">Kelola Semua Pesanan &rarr;</button>
+            </div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Invoice / Resi</th>
+                    <th>Pembeli &amp; Kota</th>
+                    <th>Total</th>
+                    <th>Posisi Paket</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-orders-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PRODUCTS & STOCK -->
+        <section id="tab-products" hidden>
+          <div class="adm-panel">
+            <div class="adm-panel__head">
+              <h2 class="adm-panel__title">Katalog Produk (<span id="prod-total-count">0</span>)</h2>
+              <div class="adm-toolbar">
+                <input class="adm-input" id="prod-search-input" type="search" placeholder="Cari nama / kategori..." style="width:220px;height:32px;">
+                <button type="button" class="adm-btn adm-btn--sm" id="add-product-btn">+ Tambah Produk Baru</button>
+              </div>
+            </div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Produk</th>
+                    <th>Kategori</th>
+                    <th>Harga</th>
+                    <th>Ukuran &amp; Stok</th>
+                    <th>Label</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2B: SITE MEDIA & BRAND PHOTOS -->
+        <section id="tab-media" hidden>
+          <form id="site-media-form">
+            <div class="adm-panel" style="padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <h2 class="adm-panel__title">Foto Lookbook, Editorial &amp; Logo Toko</h2>
+                <p style="font-size:11.5px;color:var(--muted);margin-top:3px;">Upload foto asli dari perangkat Anda untuk mengganti banner Hero Lookbook, foto Editorial Beranda, foto Workshop Tentang Kami, maupun Logo Brand.</p>
+              </div>
+              <button type="submit" class="adm-btn" id="media-save-btn">Simpan Semua Perubahan Tampilan</button>
+            </div>
+
+            <div class="adm-grid-2" style="gap:18px;align-items:start;">
+              <!-- Slot 1: Hero Lookbook -->
+              <div class="adm-media-card">
+                <div class="adm-media-card__head">
+                  <strong class="adm-panel__title">1. Hero Lookbook (Banner Utama Beranda)</strong>
+                  <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-reset-media="hero">Reset</button>
+                </div>
+                <div class="adm-media-frame adm-media-frame--wide">
+                  <img id="md-prev-hero" src="/assets/img/lifestyle/hero-lookbook.png" alt="Preview Hero Lookbook">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-file-hero">Upload Foto Baru (Disarankan 16:9 / Landscape)</label>
+                  <input type="file" id="md-file-hero" accept="image/jpeg,image/png,image/webp" style="font-size:11px;">
+                  <input type="hidden" id="md-val-hero">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-hero-caption">Teks Keterangan Bawah Foto</label>
+                  <input class="adm-input" id="md-hero-caption" type="text">
+                </div>
+                <div class="adm-grid-2">
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-hero-cta">Teks Tautan</label>
+                    <input class="adm-input" id="md-hero-cta" type="text">
+                  </div>
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-hero-link">Halaman Tujuan</label>
+                    <input class="adm-input" id="md-hero-link" type="text" placeholder="shop.html?cat=new">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slot 2: Editorial Spotlight Kiri -->
+              <div class="adm-media-card">
+                <div class="adm-media-card__head">
+                  <strong class="adm-panel__title">2. Foto Editorial Beranda (Kolom Kiri)</strong>
+                  <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-reset-media="spotlight">Reset</button>
+                </div>
+                <div class="adm-media-frame adm-media-frame--tall">
+                  <img id="md-prev-spotlight" src="/assets/img/lifestyle/hero-lookbook.png" alt="Preview Editorial Kiri">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-file-spotlight">Upload Foto Editorial Kiri (Disarankan Portrait 4:5)</label>
+                  <input type="file" id="md-file-spotlight" accept="image/jpeg,image/png,image/webp" style="font-size:11px;">
+                  <input type="hidden" id="md-val-spotlight">
+                </div>
+                <label class="size-check" style="align-self:flex-start;">
+                  <input type="checkbox" id="md-spot-auto"> Otomatis tampilkan produk pertama jika katalog terisi
+                </label>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-spot-caption">Teks Keterangan (Saat Mode Manual / Katalog Kosong)</label>
+                  <input class="adm-input" id="md-spot-caption" type="text">
+                </div>
+                <div class="adm-grid-2">
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-spot-cta">Teks Tautan</label>
+                    <input class="adm-input" id="md-spot-cta" type="text">
+                  </div>
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-spot-link">Halaman Tujuan</label>
+                    <input class="adm-input" id="md-spot-link" type="text" placeholder="shop.html">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slot 3: Workshop / Tentang Kami -->
+              <div class="adm-media-card">
+                <div class="adm-media-card__head">
+                  <strong class="adm-panel__title">3. Foto Workshop / Halaman Tentang Kami</strong>
+                  <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-reset-media="about">Reset</button>
+                </div>
+                <div class="adm-media-frame adm-media-frame--tall">
+                  <img id="md-prev-about" src="/assets/img/lifestyle/about-workshop.jpg" alt="Preview Foto Tentang Kami">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-file-about">Upload Foto Baru (Tampil di Beranda Kanan &amp; Tentang Kami)</label>
+                  <input type="file" id="md-file-about" accept="image/jpeg,image/png,image/webp" style="font-size:11px;">
+                  <input type="hidden" id="md-val-about">
+                </div>
+                <div class="adm-grid-2">
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-about-caption">Teks Keterangan Beranda</label>
+                    <input class="adm-input" id="md-about-caption" type="text">
+                  </div>
+                  <div class="adm-field" style="margin:0;">
+                    <label class="adm-label" for="md-about-cta">Teks Tautan</label>
+                    <input class="adm-input" id="md-about-cta" type="text">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slot 4: Logo Brand -->
+              <div class="adm-media-card">
+                <div class="adm-media-card__head">
+                  <strong class="adm-panel__title">4. Logo Brand Toko (Sidebar &amp; Topbar)</strong>
+                  <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-reset-media="logo">Reset Logo</button>
+                </div>
+                <div class="adm-media-frame adm-media-frame--logo">
+                  <img id="md-prev-logo" src="/assets/img/logo.svg" alt="Preview Logo Brand">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-file-logo">Upload Logo Asli Anda (PNG Transparan, SVG, JPG, WEBP)</label>
+                  <input type="file" id="md-file-logo" accept="image/png,image/svg+xml,image/jpeg,image/webp" style="font-size:11px;">
+                  <input type="hidden" id="md-val-logo">
+                </div>
+                <p style="font-size:11px;color:var(--muted);">Logo langsung diterapkan di sidebar kiri, topbar HP, dan halaman login/akun seluruh website.</p>
+              </div>
+
+              <!-- Slot 5: Gambar QRIS Toko (Opsional) -->
+              <div class="adm-media-card">
+                <div class="adm-media-card__head">
+                  <strong class="adm-panel__title">5. Gambar QRIS Toko (Halaman Invoice)</strong>
+                  <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-reset-media="qris">Hapus QRIS</button>
+                </div>
+                <div class="adm-media-frame adm-media-frame--logo">
+                  <img id="md-prev-qris" src="/assets/img/placeholder-product.svg" alt="Preview QRIS Pembayaran">
+                </div>
+                <div class="adm-field" style="margin:0;">
+                  <label class="adm-label" for="md-file-qris">Upload Kode QRIS Resmi (PNG / JPG / WEBP)</label>
+                  <input type="file" id="md-file-qris" accept="image/png,image/jpeg,image/webp" style="font-size:11px;">
+                  <input type="hidden" id="md-val-qris">
+                </div>
+                <p style="font-size:11px;color:var(--muted);">Jika diunggah, kode QRIS akan tampil otomatis di halaman Invoice saat pembeli Luar Tegal memilih metode QRIS / E-Wallet.</p>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 3: ORDERS & LIVE COURIER -->
+        <section id="tab-orders" hidden>
+          <div class="adm-panel">
+            <div class="adm-panel__head">
+              <h2 class="adm-panel__title">Daftar Pesanan &amp; Kontrol Live Kurir (<span id="ord-total-count">0</span>)</h2>
+              <div class="adm-toolbar">
+                <input class="adm-input" id="ord-search-input" type="search" placeholder="Cari invoice, resi, nama, kota..." style="width:240px;height:32px;">
+                <select class="adm-select" id="ord-filter-status" style="width:180px;height:32px;padding:4px 8px;">
+                  <option value="">Semua Status</option>
+                  <option value="MENUNGGU">Menunggu Pembayaran</option>
+                  <option value="LUNAS">Lunas / Dikemas</option>
+                  <option value="PENGIRIMAN">Dalam Pengiriman</option>
+                  <option value="TERKIRIM">Terkirim</option>
+                  <option value="BATAL">Dibatalkan</option>
+                </select>
+                <a class="adm-btn adm-btn--outline adm-btn--sm" href="/api/admin/orders/export.csv" download>Export CSV</a>
+              </div>
+            </div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Invoice &amp; Tanggal</th>
+                    <th>Pembeli</th>
+                    <th>Tujuan &amp; Kurir</th>
+                    <th>Posisi Live Paket</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS & ADMIN ACCOUNT SECURITY -->
+        <section id="tab-settings" hidden>
+          <div class="adm-grid-2" style="align-items:start;">
+            <form class="adm-panel" id="store-settings-form" style="padding:20px;">
+              <div class="adm-panel__head" style="padding:0 0 12px;margin-bottom:16px;">
+                <h2 class="adm-panel__title">Konfigurasi Toko &amp; WhatsApp</h2>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="set-store-name">Nama Brand / Toko</label>
+                <input class="adm-input" id="set-store-name" type="text" required>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="set-wa-number">Nomor WhatsApp Admin (Checkout Area Tegal)</label>
+                <input class="adm-input" id="set-wa-number" type="text" placeholder="6281234567890" required>
+                <span style="font-size:10.5px;color:var(--muted);">Gunakan awalan kode negara 62 tanpa tanda + atau spasi.</span>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="set-email">Email Kontak Pelanggan</label>
+                <input class="adm-input" id="set-email" type="email" required>
+              </div>
+              <div class="adm-grid-2">
+                <div class="adm-field">
+                  <label class="adm-label" for="set-bank-name">Nama Bank (Transfer Manual)</label>
+                  <input class="adm-input" id="set-bank-name" type="text" placeholder="BCA / Mandiri / BNI">
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="set-bank-acc">Nomor Rekening Resmi</label>
+                  <input class="adm-input" id="set-bank-acc" type="text" placeholder="Kosongkan jika konfirmasi via WA">
+                </div>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="set-bank-holder">Atas Nama Rekening</label>
+                <input class="adm-input" id="set-bank-holder" type="text" placeholder="Rot n Dirt Studio">
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="set-binderbyte">API Key BinderByte Cek Resi (Opsional)</label>
+                <input class="adm-input" id="set-binderbyte" type="text" placeholder="Kosongkan untuk mode Live GPS bawaan">
+              </div>
+              <button type="submit" class="adm-btn">Simpan Pengaturan Toko</button>
+            </form>
+
+            <div style="display:grid;gap:20px;">
+              <form class="adm-panel" id="admin-pw-form" style="padding:20px;margin-bottom:0;">
+                <div class="adm-panel__head" style="padding:0 0 12px;margin-bottom:16px;">
+                  <h2 class="adm-panel__title">Keamanan Akun Admin</h2>
+                </div>
+                <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">
+                  Hanya akun di bawah ini yang dapat mengakses <code>/admin</code>. Password dienkripsi dengan <em>cryptographic scrypt hash</em>.
+                </p>
+                <div class="adm-field">
+                  <label class="adm-label" for="pw-username">Username Admin</label>
+                  <input class="adm-input" id="pw-username" type="text" required>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="pw-email">Email Admin</label>
+                  <input class="adm-input" id="pw-email" type="email" required>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="pw-current">Password Saat Ini</label>
+                  <input class="adm-input" id="pw-current" type="password" placeholder="Masukkan password lama" required>
+                </div>
+                <div class="adm-field">
+                  <label class="adm-label" for="pw-new">Password Baru (Min. 6 Karakter)</label>
+                  <input class="adm-input" id="pw-new" type="password" placeholder="Masukkan password baru" required>
+                </div>
+                <button type="submit" class="adm-btn">Perbarui Akun &amp; Password Admin</button>
+              </form>
+
+              <div class="adm-panel" style="padding:20px;margin-bottom:0;">
+                <div class="adm-panel__head" style="padding:0 0 12px;margin-bottom:14px;">
+                  <h2 class="adm-panel__title">Kesiapan Hosting &amp; Backup Data</h2>
+                </div>
+                <ul class="adm-check-list" id="adm-readiness-list"></ul>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <a class="adm-btn adm-btn--sm" href="/api/admin/backup" download>Download Backup JSON</a>
+                  <a class="adm-btn adm-btn--outline adm-btn--sm" href="/api/admin/orders/export.csv" download>Export Pesanan CSV</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT PRODUCT -->
+  <div class="adm-modal" id="product-modal" hidden role="dialog" aria-modal="true" aria-labelledby="prod-modal-title">
+    <div class="adm-modal__card">
+      <div class="adm-modal__head">
+        <strong class="adm-panel__title" id="prod-modal-title">Tambah Produk</strong>
+        <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="prod-modal-close">Tutup</button>
+      </div>
+
+      <form id="product-form">
+        <input type="hidden" id="pf-edit-id">
+        <div class="adm-err" id="pf-form-msg" hidden></div>
+
+        <div class="adm-field">
+          <label class="adm-label">Galeri Foto Produk (Depan, Belakang, Detail — Maks. 6 Foto)</label>
+          <div class="adm-upload-box">
+            <img class="adm-upload-preview" id="pf-preview" src="/assets/img/placeholder-product.svg" alt="Preview">
+            <div style="display:grid;gap:6px;flex:1;">
+              <input type="file" id="pf-file" accept="image/jpeg,image/png,image/webp" multiple style="font-size:11px;">
+              <div style="display:flex;gap:6px;">
+                <input class="adm-input" id="pf-image-path" type="text" placeholder="Atau tempel path gambar (mis. assets/img/products/...)">
+                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="pf-add-path-btn" style="height:38px;white-space:nowrap;">+ Tambah Path</button>
+              </div>
+              <span id="pf-upload-status" style="font-size:10.5px;color:var(--muted);">Bisa pilih beberapa foto sekaligus (tampak depan, belakang, detail sablon).</span>
+            </div>
+          </div>
+          <div class="adm-gallery-grid" id="pf-gallery-grid"></div>
+        </div>
+
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label class="adm-label" for="pf-name">Nama Produk *</label>
+            <input class="adm-input" id="pf-name" type="text" placeholder="Contoh: Kaos Heavyweight Grit" required>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="pf-price">Harga (Rupiah) *</label>
+            <input class="adm-input" id="pf-price" type="number" min="1" step="1" placeholder="249000" required>
+          </div>
+        </div>
+
+        <div class="adm-grid-2">
+          <div class="adm-field">
+            <label class="adm-label" for="pf-category">Kategori *</label>
+            <select class="adm-select" id="pf-category">
+              <option value="kaos">Kaos</option>
+              <option value="sweats">Sweats &amp; Hoodie</option>
+              <option value="outerwear">Jaket &amp; Outerwear</option>
+              <option value="celana">Celana</option>
+              <option value="topi">Topi</option>
+              <option value="beanie">Beanie</option>
+              <option value="aksesoris">Aksesoris</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="pf-color">Warna *</label>
+            <input class="adm-input" id="pf-color" type="text" placeholder="Contoh: Hitam Arang" required>
+          </div>
+        </div>
+
+        <div class="adm-field">
+          <label class="adm-label" for="pf-sizes">Daftar Ukuran (Pisahkan dengan koma)</label>
+          <input class="adm-input" id="pf-sizes" type="text" value="S, M, L, XL, XXL">
+        </div>
+
+        <div class="adm-stock-wrap">
+          <div class="adm-stock-head">
+            <div>
+              <span class="adm-label" style="display:block;">Stok per Ukuran (Isi 0 jika Habis)</span>
+              <span style="font-size:10.5px;color:var(--muted);">Total Stok: <strong id="pf-stock-total" style="color:var(--fg);">50 pcs</strong></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input class="adm-input" id="pf-stock-all" type="number" min="0" value="10" style="width:72px;height:30px;padding:4px 8px;" aria-label="Set semua stok">
+              <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="pf-stock-apply-all">Set Semua</button>
+            </div>
+          </div>
+          <div class="adm-stock-grid" id="pf-stock-grid"></div>
+        </div>
+
+        <div class="adm-field">
+          <label class="adm-label" for="pf-desc">Deskripsi Produk</label>
+          <textarea class="adm-textarea" id="pf-desc" placeholder="Deskripsi bahan, gramasi, dan potongan pakaian..."></textarea>
+        </div>
+
+        <div class="adm-field">
+          <label class="adm-label" for="pf-specs">Spesifikasi Detail (Satu poin per baris)</label>
+          <textarea class="adm-textarea" id="pf-specs" placeholder="100% katun heavyweight 260 GSM&#10;Potongan boxy fit"></textarea>
+        </div>
+
+        <div style="display:flex;gap:18px;margin-bottom:16px;">
+          <label class="size-check"><input type="checkbox" id="pf-isnew" checked> Tandai Rilisan Terbaru</label>
+          <label class="size-check"><input type="checkbox" id="pf-featured" checked> Tampilkan di Beranda</label>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="adm-btn adm-btn--outline" id="prod-modal-cancel">Batal</button>
+          <button type="submit" class="adm-btn" id="pf-save-btn">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MANAGE ORDER & PUSH LIVE CITY NOTIFICATION -->
+  <div class="adm-modal" id="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ord-modal-title">
+    <div class="adm-modal__card">
+      <div class="adm-modal__head">
+        <strong class="adm-panel__title" id="ord-modal-title">Kelola Pesanan</strong>
+        <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="ord-modal-close">Tutup</button>
+      </div>
+      <div id="ord-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="adm-toast" id="adm-toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>

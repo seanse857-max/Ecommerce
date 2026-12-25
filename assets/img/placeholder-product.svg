@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Rot n Dirt Produk">
+  <rect width="400" height="500" fill="#f6f5f2"/>
+  <rect x="20" y="20" width="360" height="460" fill="none" stroke="#e2dfd8" stroke-width="1"/>
+  <text x="200" y="242" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#000000">ROT N DIRT</text>
+  <text x="200" y="266" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" letter-spacing="2" fill="#767676">BELUM ADA FOTO PRODUK</text>
+</svg>

@@ -1,0 +1,11 @@
+# Jangan push kredensial, dokumen internal & file sesi privat ke GitHub
+.env
+private/admin-auth.json
+private/sessions.json
+private/*.tmp
+data/*.tmp
+Brand Guide.pdf
+refrensiwebsite.png
+node_modules/
+.DS_Store
+Thumbs.db

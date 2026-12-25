@@ -1,0 +1,17 @@
+{
+  "logo": "assets/img/logo.svg",
+  "heroImage": "assets/img/lifestyle/hero-lookbook.png",
+  "heroCaption": "Rot n Dirt — Grit Over Glamour",
+  "heroLinkText": "Belanja Rilisan Terbaru",
+  "heroLink": "shop.html?cat=new",
+  "spotlightImage": "assets/img/lifestyle/hero-lookbook.png",
+  "spotlightCaption": "Katalog Streetwear Rot n Dirt",
+  "spotlightLinkText": "Belanja",
+  "spotlightLink": "shop.html",
+  "spotlightAutoProduct": true,
+  "aboutImage": "assets/img/lifestyle/about-workshop.jpg",
+  "aboutCaption": "Tentang Rot n Dirt — Tegal, ID",
+  "aboutLinkText": "Baca Cerita",
+  "qrisImage": "",
+  "updatedAt": "2026-12-23T08:30:00.000Z"
+}
