@@ -1,1 +1,106 @@
-[]
+[
+  {
+    "id": "RND-20261225-LTY3",
+    "userId": null,
+    "customerEmail": null,
+    "createdAt": "2026-12-25T11:57:02.296Z",
+    "expiresAt": "2026-12-26T11:57:02.296Z",
+    "channel": "WHATSAPP_TEGAL",
+    "status": "MENUNGGU KONFIRMASI WHATSAPP",
+    "customer": {
+      "name": "Yusuf Aidi Maulana",
+      "whatsapp": "08121231242",
+      "city": "Kota Tegal",
+      "country": "Indonesia",
+      "address": "jl adiwerna",
+      "notes": "jj"
+    },
+    "shipping": {
+      "id": "tegal-cod",
+      "label": "COD / Kurir Lokal (Kota Tegal)",
+      "eta": "Hari ini",
+      "cost": 0
+    },
+    "payment": {
+      "id": "cod-tegal",
+      "group": "COD / Kurir Lokal Tegal",
+      "name": "COD / Bayar ke Kurir Lokal",
+      "paymentCode": "PGW-RND-99822298"
+    },
+    "items": [
+      {
+        "id": "wip-hitam",
+        "name": "WIP",
+        "color": "Hitam",
+        "size": "M",
+        "qty": 1,
+        "price": 150000,
+        "image": "assets/img/products/kaos-tampak-belakang-90275.png"
+      }
+    ],
+    "subtotal": 150000,
+    "shippingCost": 0,
+    "total": 150000,
+    "tracking": {
+      "awb": "RND9982229981",
+      "courierCode": "jne",
+      "courierName": "COD / Kurir Lokal (Kota Tegal)",
+      "currentIndex": 0,
+      "isDelivered": false,
+      "currentCity": "Kota Tegal",
+      "livePos": {
+        "lat": -6.8694,
+        "lng": 109.1402
+      },
+      "updatedAt": "2026-12-25T11:57:02.296Z",
+      "route": [
+        {
+          "city": "Kota Tegal",
+          "hub": "Sorting Center Rot n Dirt Tegal",
+          "lat": -6.8694,
+          "lng": 109.1402,
+          "stageTitle": "Paket Diserahkan di Kota Tegal",
+          "desc": "Pesanan Rot n Dirt telah dikemas, mendapat nomor resi, dan masuk ke Sorting Center Kota Tegal."
+        },
+        {
+          "city": "Kota Tangerang (Bandara Soetta)",
+          "hub": "International Export Air Gateway (CGK)",
+          "lat": -6.1275,
+          "lng": 106.6537,
+          "stageTitle": "Paket Tiba di Gateway Ekspor Internasional CGK",
+          "desc": "Paket selesai proses bea cukai ekspor di Bandara Internasional Soekarno-Hatta dan siap terbang ke negara tujuan."
+        },
+        {
+          "city": "Tujuan Internasional (Indonesia)",
+          "hub": "DHL / EMS International Delivery (Indonesia)",
+          "lat": 2.25,
+          "lng": 102.25,
+          "stageTitle": "Paket Tiba di Tujuan Internasional (Indonesia)",
+          "desc": "Paket telah tiba di negara tujuan dan diproses pengantaran kurir internasional ke alamat penerima."
+        }
+      ],
+      "history": [
+        {
+          "index": 0,
+          "city": "Kota Tegal",
+          "hub": "Sorting Center Rot n Dirt Tegal",
+          "title": "Paket Diserahkan di Kota Tegal",
+          "desc": "Pesanan Rot n Dirt telah dikemas, mendapat nomor resi, dan masuk ke Sorting Center Kota Tegal.",
+          "lat": -6.8694,
+          "lng": 109.1402,
+          "timestamp": "2026-12-25T11:57:02.296Z"
+        }
+      ],
+      "notifications": [
+        {
+          "id": "NTF-1798199822299",
+          "type": "ORIGIN_DISPATCH",
+          "city": "Kota Tegal",
+          "message": "Paket tiba di Kota Tegal (Sorting Center Rot n Dirt Tegal)",
+          "detail": "Pesanan Rot n Dirt telah dikemas, mendapat nomor resi, dan masuk ke Sorting Center Kota Tegal.",
+          "timestamp": "2026-12-25T11:57:02.296Z"
+        }
+      ]
+    }
+  }
+]

@@ -533,7 +533,7 @@ const DEFAULT_SITE_MEDIA = {
   spotlightLinkText: "Belanja",
   spotlightLink: "shop.html",
   spotlightAutoProduct: true,
-  aboutImage: "assets/img/lifestyle/about-workshop.jpg",
+  aboutImage: "",
   aboutCaption: "Tentang Rot n Dirt — Tegal, ID",
   aboutLinkText: "Baca Cerita",
   qrisImage: ""
@@ -1635,7 +1635,7 @@ const server = http.createServer(async (req, res) => {
           spotlightLinkText: body.spotlightLinkText != null ? String(body.spotlightLinkText).trim() : current.spotlightLinkText,
           spotlightLink: body.spotlightLink != null ? String(body.spotlightLink).trim() : current.spotlightLink,
           spotlightAutoProduct: body.spotlightAutoProduct != null ? Boolean(body.spotlightAutoProduct) : current.spotlightAutoProduct,
-          aboutImage: String(body.aboutImage || current.aboutImage).trim(),
+          aboutImage: body.aboutImage != null ? String(body.aboutImage).trim() : current.aboutImage,
           aboutCaption: body.aboutCaption != null ? String(body.aboutCaption).trim() : current.aboutCaption,
           aboutLinkText: body.aboutLinkText != null ? String(body.aboutLinkText).trim() : current.aboutLinkText,
           qrisImage: body.qrisImage != null ? String(body.qrisImage).trim() : (current.qrisImage || "")

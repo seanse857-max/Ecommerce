@@ -583,9 +583,17 @@
     if (heroCta && media.heroLinkText) heroCta.textContent = media.heroLinkText;
 
     var aboutImg = document.getElementById("home-about-img");
+    var aboutTextCard = document.getElementById("home-about-text-card");
     var aboutCaption = document.getElementById("home-about-caption");
     var aboutCta = document.getElementById("home-about-cta");
-    if (aboutImg && media.aboutImage) aboutImg.src = media.aboutImage;
+    if (aboutImg && media.aboutImage) {
+      aboutImg.src = media.aboutImage;
+      aboutImg.hidden = false;
+      if (aboutTextCard) aboutTextCard.hidden = true;
+    } else {
+      if (aboutImg) aboutImg.hidden = true;
+      if (aboutTextCard) aboutTextCard.hidden = false;
+    }
     if (aboutCaption && media.aboutCaption) aboutCaption.textContent = media.aboutCaption;
     if (aboutCta && media.aboutLinkText) aboutCta.textContent = media.aboutLinkText;
 
@@ -628,8 +636,17 @@
 
   function initAboutPage() {
     var img = document.getElementById("about-page-img");
+    var wrap = document.getElementById("about-page-media");
+    var split = document.getElementById("about-page-split");
     var media = window.RND_MEDIA || {};
-    if (img && media.aboutImage) img.src = media.aboutImage;
+    if (img && media.aboutImage) {
+      img.src = media.aboutImage;
+      if (wrap) wrap.hidden = false;
+      if (split) split.classList.remove("is-text-only");
+    } else {
+      if (wrap) wrap.hidden = true;
+      if (split) split.classList.add("is-text-only");
+    }
   }
 
   /* ---------- Shop Page (Direct Stussy Grid + Collapsible Filter Panel) ---------- */

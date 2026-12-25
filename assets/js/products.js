@@ -57,7 +57,7 @@ window.RND_PRODUCTS = [
     ],
     "stock": {
       "S": 0,
-      "M": 6,
+      "M": 5,
       "L": 0,
       "XL": 0,
       "XXL": 0
@@ -73,7 +73,7 @@ window.RND_PRODUCTS = [
       "Material heavyweight berkualitas tinggi"
     ],
     "sizeType": "tops",
-    "totalStock": 6,
+    "totalStock": 5,
     "gallery": [
       "assets/img/products/kaos-tampak-belakang-90275.png"
     ]
