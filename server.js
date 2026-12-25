@@ -9,23 +9,38 @@
 const http = require("http");
 const https = require("https");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
 const vm = require("vm");
 
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, "data");
-const PRIVATE_DIR = path.join(ROOT, "private");
-const PRODUCTS_IMG_DIR = path.join(ROOT, "assets", "img", "products");
-const LIFESTYLE_IMG_DIR = path.join(ROOT, "assets", "img", "lifestyle");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const RUNTIME_DIR = IS_VERCEL ? path.join(os.tmpdir(), "rnd-runtime") : ROOT;
+const BUNDLED_DATA_DIR = path.join(ROOT, "data");
+const BUNDLED_PRIVATE_DIR = path.join(ROOT, "private");
+const DATA_DIR = path.join(RUNTIME_DIR, "data");
+const PRIVATE_DIR = path.join(RUNTIME_DIR, "private");
+const PRODUCTS_IMG_DIR = path.join(RUNTIME_DIR, "assets", "img", "products");
+const LIFESTYLE_IMG_DIR = path.join(RUNTIME_DIR, "assets", "img", "lifestyle");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const PRODUCTS_JSON_FILE = path.join(DATA_DIR, "products.json");
 const SITE_MEDIA_FILE = path.join(DATA_DIR, "site-media.json");
-const PRODUCTS_JS_FILE = path.join(ROOT, "assets", "js", "products.js");
+const PRODUCTS_JS_FILE = path.join(RUNTIME_DIR, "assets", "js", "products.js");
 const ADMIN_AUTH_FILE = path.join(PRIVATE_DIR, "admin-auth.json");
 const USERS_FILE = path.join(PRIVATE_DIR, "users.json");
 const SESSIONS_FILE = path.join(PRIVATE_DIR, "sessions.json");
-const ENV_FILE = path.join(ROOT, ".env");
+const ENV_FILE = path.join(RUNTIME_DIR, ".env");
+
+function seedFromBundle(bundledFile, runtimeFile) {
+  if (!IS_VERCEL || bundledFile === runtimeFile) return;
+  try {
+    if (!fs.existsSync(runtimeFile) && fs.existsSync(bundledFile)) {
+      fs.mkdirSync(path.dirname(runtimeFile), { recursive: true });
+      fs.copyFileSync(bundledFile, runtimeFile);
+    }
+  } catch (e) {}
+}
 
 // In-memory stores (mirrored to private/sessions.json so restarts never log users/admin out)
 const sseClients = new Map();
@@ -147,7 +162,10 @@ function updateEnvKeys(updates) {
     `BINDERBYTE_API_KEY=${merged.BINDERBYTE_API_KEY || ""}`,
     ""
   ].join("\n");
-  fs.writeFileSync(ENV_FILE, content, "utf8");
+  try {
+    fs.mkdirSync(path.dirname(ENV_FILE), { recursive: true });
+    fs.writeFileSync(ENV_FILE, content, "utf8");
+  } catch (e) {}
 }
 
 /* ---------- Password Hashing & Admin Session Security ---------- */
@@ -164,8 +182,41 @@ function verifyPassword(password, salt, expectedHash) {
   return crypto.timingSafeEqual(derived, expected);
 }
 
+function getSessionSecret() {
+  const env = readEnv();
+  return String(process.env.SESSION_SECRET || ((env.ADMIN_PASSWORD || "rotndirt2026") + "|rnd-hmac-v1"));
+}
+
+function createSignedToken(payload) {
+  const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sig = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+
+function verifySignedToken(token) {
+  try {
+    const str = String(token || "");
+    const dot = str.indexOf(".");
+    if (dot === -1) return null;
+    const body = str.slice(0, dot);
+    const sig = str.slice(dot + 1);
+    const expected = crypto.createHmac("sha256", getSessionSecret()).update(body).digest("base64url");
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    if (!payload || !payload.expiresAt || Date.now() > payload.expiresAt) return null;
+    return payload;
+  } catch (e) {
+    return null;
+  }
+}
+
 function ensureAdminAuthRecord() {
-  if (!fs.existsSync(PRIVATE_DIR)) fs.mkdirSync(PRIVATE_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(PRIVATE_DIR)) fs.mkdirSync(PRIVATE_DIR, { recursive: true });
+    seedFromBundle(path.join(BUNDLED_PRIVATE_DIR, "admin-auth.json"), ADMIN_AUTH_FILE);
+  } catch (e) {}
   const env = readEnv();
   if (fs.existsSync(ADMIN_AUTH_FILE)) {
     try {
@@ -180,7 +231,7 @@ function ensureAdminAuthRecord() {
             hash,
             updatedAt: new Date().toISOString()
           };
-          fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(refreshed, null, 2) + "\n", "utf8");
+          try { fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(refreshed, null, 2) + "\n", "utf8"); } catch (e) {}
           return refreshed;
         }
         return rec;
@@ -195,7 +246,7 @@ function ensureAdminAuthRecord() {
     hash,
     updatedAt: new Date().toISOString()
   };
-  fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(record, null, 2) + "\n", "utf8");
+  try { fs.writeFileSync(ADMIN_AUTH_FILE, JSON.stringify(record, null, 2) + "\n", "utf8"); } catch (e) {}
   return record;
 }
 
@@ -248,18 +299,25 @@ function getAdminSession(req) {
   const token = cookies[SESSION_COOKIE];
   if (!token) return null;
   const sess = adminSessions.get(token);
-  if (!sess) return null;
-  if (Date.now() > sess.expiresAt) {
-    adminSessions.delete(token);
-    saveSessionsToDisk();
-    return null;
+  if (sess) {
+    if (Date.now() > sess.expiresAt) {
+      adminSessions.delete(token);
+      saveSessionsToDisk();
+      return null;
+    }
+    return { token, username: sess.username, email: sess.email };
   }
-  return { token, username: sess.username, email: sess.email };
+  const signed = verifySignedToken(token);
+  if (signed && signed.role === "admin") {
+    return { token, username: signed.username, email: signed.email };
+  }
+  return null;
 }
 
 /* ---------- Customer Accounts Store (private/users.json) ---------- */
 function ensureUsersDb() {
   if (!fs.existsSync(PRIVATE_DIR)) fs.mkdirSync(PRIVATE_DIR, { recursive: true });
+  seedFromBundle(path.join(BUNDLED_PRIVATE_DIR, "users.json"), USERS_FILE);
   if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, "[]\n", "utf8");
 }
 
@@ -297,18 +355,25 @@ function getUserSession(req) {
   const token = cookies[USER_COOKIE];
   if (!token) return null;
   const sess = userSessions.get(token);
-  if (!sess) return null;
-  if (Date.now() > sess.expiresAt) {
-    userSessions.delete(token);
-    saveSessionsToDisk();
-    return null;
+  if (sess) {
+    if (Date.now() > sess.expiresAt) {
+      userSessions.delete(token);
+      saveSessionsToDisk();
+      return null;
+    }
+    const user = readUsers().find(u => u.id === sess.userId);
+    if (!user) {
+      userSessions.delete(token);
+      return null;
+    }
+    return { token, user };
   }
-  const user = readUsers().find(u => u.id === sess.userId);
-  if (!user) {
-    userSessions.delete(token);
-    return null;
+  const signed = verifySignedToken(token);
+  if (signed && signed.role === "customer" && signed.userId) {
+    const user = readUsers().find(u => u.id === signed.userId) || signed.user;
+    if (user) return { token, user };
   }
-  return { token, user };
+  return null;
 }
 
 function normalizePhoneDigits(phone) {
@@ -373,6 +438,7 @@ const CATEGORY_LABELS = {
 function ensureProductsDb() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(PRODUCTS_IMG_DIR)) fs.mkdirSync(PRODUCTS_IMG_DIR, { recursive: true });
+  seedFromBundle(path.join(BUNDLED_DATA_DIR, "products.json"), PRODUCTS_JSON_FILE);
   if (fs.existsSync(PRODUCTS_JSON_FILE)) return;
 
   let seeded = [];
@@ -442,6 +508,7 @@ function syncProductsJsFile(products) {
     "/* Auto-synced from Admin Panel (data/products.json) */\n" +
     "window.RND_CATEGORIES = " + JSON.stringify(DEFAULT_CATEGORIES, null, 2) + ";\n\n" +
     "window.RND_PRODUCTS = " + JSON.stringify(normalized, null, 2) + ";\n";
+  fs.mkdirSync(path.dirname(PRODUCTS_JS_FILE), { recursive: true });
   fs.writeFileSync(PRODUCTS_JS_FILE, jsSource, "utf8");
 }
 
@@ -475,6 +542,7 @@ const DEFAULT_SITE_MEDIA = {
 function ensureSiteMediaDb() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(LIFESTYLE_IMG_DIR)) fs.mkdirSync(LIFESTYLE_IMG_DIR, { recursive: true });
+  seedFromBundle(path.join(BUNDLED_DATA_DIR, "site-media.json"), SITE_MEDIA_FILE);
   if (!fs.existsSync(SITE_MEDIA_FILE)) {
     fs.writeFileSync(SITE_MEDIA_FILE, JSON.stringify(DEFAULT_SITE_MEDIA, null, 2) + "\n", "utf8");
   }
@@ -726,6 +794,7 @@ function ensureOrderTracking(order) {
 /* ---------- Orders DB Helpers ---------- */
 function ensureOrdersDb() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  seedFromBundle(path.join(BUNDLED_DATA_DIR, "orders.json"), ORDERS_FILE);
   if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, "[]\n", "utf8");
 }
 
@@ -1050,7 +1119,7 @@ const server = http.createServer(async (req, res) => {
         });
         return res.end();
       }
-      const adminHtmlPath = path.join(PRIVATE_DIR, "admin.html");
+      const adminHtmlPath = path.join(BUNDLED_PRIVATE_DIR, "admin.html");
       if (!fs.existsSync(adminHtmlPath)) {
         res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
         return res.end("Admin template missing.");
@@ -1082,11 +1151,12 @@ const server = http.createServer(async (req, res) => {
       // 1) Check if credentials belong to the Admin account
       const admin = verifyAdminCredentials(identifier, password);
       if (admin) {
-        const token = crypto.randomBytes(32).toString("hex");
+        const expiresAt = Date.now() + SESSION_TTL_MS;
+        const token = createSignedToken({ role: "admin", username: admin.username, email: admin.email, expiresAt });
         adminSessions.set(token, {
           username: admin.username,
           email: admin.email,
-          expiresAt: Date.now() + SESSION_TTL_MS
+          expiresAt
         });
         saveSessionsToDisk();
         return sendJson(res, 200, {
@@ -1108,10 +1178,12 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 401, { ok: false, error: "Email atau Password tidak sesuai." });
       }
 
-      const uToken = crypto.randomBytes(32).toString("hex");
+      const uExpires = Date.now() + SESSION_TTL_MS;
+      const safeUser = sanitizeUser(found);
+      const uToken = createSignedToken({ role: "customer", userId: found.id, user: safeUser, expiresAt: uExpires });
       userSessions.set(uToken, {
         userId: found.id,
-        expiresAt: Date.now() + SESSION_TTL_MS
+        expiresAt: uExpires
       });
       saveSessionsToDisk();
 
@@ -1119,7 +1191,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         role: "customer",
         redirect: "/account.html",
-        user: sanitizeUser(found)
+        user: safeUser
       }, {
         "Set-Cookie": `${USER_COOKIE}=${uToken}; ${buildCookieFlags(req, SESSION_TTL_MS / 1000)}`
       });
@@ -1176,10 +1248,12 @@ const server = http.createServer(async (req, res) => {
       users.unshift(newUser);
       writeUsers(users);
 
-      const uToken = crypto.randomBytes(32).toString("hex");
+      const regExpires = Date.now() + SESSION_TTL_MS;
+      const safeRegUser = sanitizeUser(newUser);
+      const uToken = createSignedToken({ role: "customer", userId: newUser.id, user: safeRegUser, expiresAt: regExpires });
       userSessions.set(uToken, {
         userId: newUser.id,
-        expiresAt: Date.now() + SESSION_TTL_MS
+        expiresAt: regExpires
       });
       saveSessionsToDisk();
 
@@ -1619,6 +1693,7 @@ const server = http.createServer(async (req, res) => {
             binderbyteApiKey: env.BINDERBYTE_API_KEY || "",
             adminUsername: rec.username,
             adminEmail: rec.email,
+            isServerless: IS_VERCEL,
             readiness: {
               waConfigured: Boolean(env.WHATSAPP_NUMBER && env.WHATSAPP_NUMBER !== "6281234567890"),
               bankConfigured: Boolean(env.BANK_ACCOUNT_NUMBER && env.BANK_ACCOUNT_NUMBER.trim()),
@@ -2037,11 +2112,17 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  ensureOrdersDb();
-  ensureProductsDb();
-  ensureSiteMediaDb();
-  ensureAdminAuthRecord();
-  ensureUsersDb();
-  console.log(`Rot n Dirt Storefront & Protected Admin Panel running at http://${HOST}:${PORT} (local: http://localhost:${PORT})`);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    ensureOrdersDb();
+    ensureProductsDb();
+    ensureSiteMediaDb();
+    ensureAdminAuthRecord();
+    ensureUsersDb();
+    console.log(`Rot n Dirt Storefront & Protected Admin Panel running at http://${HOST}:${PORT} (local: http://localhost:${PORT})`);
+  });
+}
+
+module.exports = (req, res) => {
+  server.emit("request", req, res);
+};

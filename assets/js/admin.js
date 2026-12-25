@@ -693,6 +693,8 @@
   function populateSettingsForms() {
     var s = state.settings;
     if (!s) return;
+    var svNote = document.getElementById("adm-serverless-note");
+    if (svNote) svNote.hidden = !Boolean(s.isServerless);
     document.getElementById("set-store-name").value = s.storeName || "Rot n Dirt";
     document.getElementById("set-wa-number").value = s.whatsappNumber || "";
     document.getElementById("set-email").value = s.contactEmail || "";
